@@ -116,12 +116,12 @@ export default function Navbar() {
             href="/"
             className="flex items-center text-white group"
           >
-            <div className="relative w-12 h-12 rounded-full overflow-hidden border border-white/10 bg-black flex items-center justify-center transition-transform group-hover:scale-105">
+            <div className="relative w-16 h-16 rounded-full overflow-hidden border border-white/10 bg-black flex items-center justify-center transition-transform group-hover:scale-105 shadow-md shadow-black/40">
               <Image
                 src="/logo.jpg"
                 alt="iPhonix Logo"
                 fill
-                sizes="48px"
+                sizes="64px"
                 priority
                 className="object-contain p-1.5"
               />
