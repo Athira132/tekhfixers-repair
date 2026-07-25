@@ -44,7 +44,7 @@ export default function Footer() {
                 alt="iPhonix Logo"
                 fill
                 sizes="48px"
-                className="object-contain p-1.5"
+                className="object-cover"
               />
             </div>
             <span>

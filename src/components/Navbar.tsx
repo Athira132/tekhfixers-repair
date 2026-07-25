@@ -123,7 +123,7 @@ export default function Navbar() {
                 fill
                 sizes="64px"
                 priority
-                className="object-contain p-1.5"
+                className="object-cover"
               />
             </div>
           </Link>
