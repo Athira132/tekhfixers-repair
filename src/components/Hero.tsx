@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Phone, Calendar, ShieldCheck, Sparkles } from "lucide-react";
 import { motion, useMotionValue, useTransform } from "framer-motion";
 import ImageWithFallback from "@/components/ImageWithFallback";
+import Image from "next/image";
 
 export default function Hero() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -105,15 +106,22 @@ export default function Hero() {
             </span>
           </div>
 
-          <div className="space-y-2">
-            <motion.h1
+          <div className="space-y-4">
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease: "easeOut", delay: 0.2 }}
-              className="font-space text-5xl sm:text-7xl md:text-[5.5rem] lg:text-[6.5rem] leading-[1] font-extrabold text-white tracking-tight"
+              className="relative w-48 h-48 md:w-56 md:h-56 filter drop-shadow-[0_10px_30px_rgba(25,240,181,0.15)]"
             >
-              iPhonix
-            </motion.h1>
+              <Image
+                src="/logo.jpg"
+                alt="iPhonix Brand Identity Logo"
+                fill
+                sizes="(max-width: 768px) 192px, 224px"
+                priority
+                className="object-contain"
+              />
+            </motion.div>
             
             <p className="text-accent text-lg sm:text-xl md:text-2xl font-bold font-space tracking-wide uppercase pt-2">
               Mobile Phone Repair Service in Kerala &amp; Trivandrum
