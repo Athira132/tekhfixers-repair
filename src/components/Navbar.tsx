@@ -57,12 +57,14 @@ export default function Navbar() {
 
   // Close menus on page transitions
   useEffect(() => {
-    setIsMobileMenuOpen(false);
-    setIsTriggerHovered(false);
-    setIsDropdownHovered(false);
-    setIsClickedOpen(false);
-    setIsMobileDropdownOpen(false);
-  }, [pathname]);
+    /* eslint-disable react-hooks/set-state-in-effect */
+    if (isMobileMenuOpen) setIsMobileMenuOpen(false);
+    if (isTriggerHovered) setIsTriggerHovered(false);
+    if (isDropdownHovered) setIsDropdownHovered(false);
+    if (isClickedOpen) setIsClickedOpen(false);
+    if (isMobileDropdownOpen) setIsMobileDropdownOpen(false);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [pathname, isMobileMenuOpen, isTriggerHovered, isDropdownHovered, isClickedOpen, isMobileDropdownOpen]);
 
   const isActive = (href: string) => pathname === href;
 
@@ -114,14 +116,14 @@ export default function Navbar() {
             href="/"
             className="flex items-center space-x-3 text-white font-space text-2xl font-bold tracking-tight group"
           >
-            <div className="relative w-12 h-12 rounded-full overflow-hidden border border-white/10 bg-white flex items-center justify-center transition-transform group-hover:scale-105">
+            <div className="relative w-12 h-12 rounded-full overflow-hidden border border-white/10 bg-black flex items-center justify-center transition-transform group-hover:scale-105">
               <Image
                 src="/logo.jpg"
                 alt="iPhonix Logo"
                 fill
                 sizes="48px"
                 priority
-                className="object-contain scale-[1.6]"
+                className="object-contain p-1.5"
               />
             </div>
             <span>

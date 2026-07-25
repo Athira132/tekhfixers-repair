@@ -14,7 +14,6 @@ import {
   MessageSquare,
   Wrench,
   HelpCircle,
-  Home,
 } from "lucide-react";
 import type { Metadata } from "next";
 

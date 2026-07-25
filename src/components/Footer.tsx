@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { Send, ShieldCheck } from "lucide-react";
+
 import Image from "next/image";
 import Link from "next/link";
 
@@ -39,13 +38,13 @@ export default function Footer() {
             className="flex items-center space-x-3 text-white font-space text-2xl font-bold tracking-tight group"
           >
             {/* Logo Container - Fix cropping using object-contain & scale */}
-            <div className="relative w-12 h-12 rounded-full overflow-hidden border border-white/10 bg-white flex items-center justify-center transition-transform group-hover:scale-105">
+            <div className="relative w-12 h-12 rounded-full overflow-hidden border border-white/10 bg-black flex items-center justify-center transition-transform group-hover:scale-105">
               <Image
                 src="/logo.jpg"
                 alt="iPhonix Logo"
                 fill
                 sizes="48px"
-                className="object-contain scale-[1.6]"
+                className="object-contain p-1.5"
               />
             </div>
             <span>
