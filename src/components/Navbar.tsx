@@ -114,7 +114,7 @@ export default function Navbar() {
           {/* Logo Container - Fix cropping using object-contain & scale */}
           <Link
             href="/"
-            className="flex items-center space-x-3 text-white font-space text-2xl font-bold tracking-tight group"
+            className="flex items-center text-white group"
           >
             <div className="relative w-12 h-12 rounded-full overflow-hidden border border-white/10 bg-black flex items-center justify-center transition-transform group-hover:scale-105">
               <Image
@@ -126,9 +126,6 @@ export default function Navbar() {
                 className="object-contain p-1.5"
               />
             </div>
-            <span>
-              iPhonix
-            </span>
           </Link>
 
           {/* Desktop Navigation */}
