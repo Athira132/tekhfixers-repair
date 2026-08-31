@@ -394,15 +394,20 @@ export default function ContactForm() {
             <div className="relative rounded-3xl overflow-hidden border border-gray-100 flex-1 min-h-[250px] shadow-lg shadow-navy/5 group">
               <iframe
                 title="iPhonix Repair Lab Map"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3946.0682548817684!2d76.9649563!3d8.4735234!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b05b15be62283e7%3A0x446be06511675373!2sKaramana%2C%20Thiruvananthapuram%2C%20Kerala!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3946.18303881338!2d76.9681596!3d8.4815762!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b05bb0059aca353%3A0x552564e066ba3f87!2sIPHONIX+MOBILE+SERVICE+CENTER!5e0!3m2!1sen!2sin!4v1710000000000!5m2!1sen!2sin"
                 className="w-full h-full border-none min-h-[250px] grayscale opacity-80 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300"
                 allowFullScreen={true}
                 loading="lazy"
               />
-              <div className="absolute bottom-4 left-4 p-3 bg-navy/90 text-white rounded-xl border border-white/10 flex items-center space-x-2 text-xs backdrop-blur-sm pointer-events-none">
+              <a
+                href="https://maps.app.goo.gl/Qe5onnRHwnEtad3e7"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="absolute bottom-4 left-4 p-3 bg-navy/90 text-white rounded-xl border border-white/10 flex items-center space-x-2 text-xs backdrop-blur-sm transition-all hover:bg-navy hover:scale-105 active:scale-95 z-20 cursor-pointer"
+              >
                 <MapPin className="w-4 h-4 text-accent" />
                 <span className="font-semibold">Karamana, Trivandrum</span>
-              </div>
+              </a>
             </div>
 
           </div>

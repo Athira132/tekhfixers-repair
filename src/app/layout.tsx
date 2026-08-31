@@ -96,8 +96,8 @@ export default function RootLayout({
         },
         "geo": {
           "@type": "GeoCoordinates",
-          "latitude": 8.4735234,
-          "longitude": 76.9649563
+          "latitude": 8.4815762,
+          "longitude": 76.9681596
         },
         "url": "https://iphonix.in",
         "priceRange": "$$",
