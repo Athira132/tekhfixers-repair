@@ -45,7 +45,7 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="relative min-h-screen pt-32 pb-20 md:pb-28 flex items-center justify-center overflow-hidden gradient-bg-dark"
+      className="relative isolate z-0 min-h-screen pt-32 pb-20 md:pb-28 flex items-center justify-center overflow-hidden gradient-bg-dark"
     >
       {/* Cinematic YouTube Video Background (Autoplay, Loop, Muted, No controls, Scaled 1.5x to hide branding) */}
       <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-0">

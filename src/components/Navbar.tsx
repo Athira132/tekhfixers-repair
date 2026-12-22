@@ -166,10 +166,12 @@ export default function Navbar() {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
-          isScrolled
-            ? "glass-nav py-4 shadow-lg shadow-black/10"
-            : "bg-transparent py-6"
+        className={`fixed top-0 left-0 w-full z-[999] transition-all duration-300 ${
+          isMobileMenuOpen
+            ? "bg-navy py-4 shadow-lg shadow-black/10"
+            : isScrolled
+              ? "glass-nav py-4 shadow-lg shadow-black/10"
+              : "bg-transparent py-6"
         }`}
       >
         <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
@@ -311,7 +313,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-            className="lg:hidden p-2 text-gray-300 hover:text-white transition-colors cursor-pointer"
+            className="lg:hidden p-2 text-gray-300 hover:text-white transition-colors cursor-pointer touch-manipulation [-webkit-tap-highlight-color:transparent]"
             aria-label={isMobileMenuOpen ? "Close Menu" : "Open Menu"}
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-menu"
@@ -326,11 +328,11 @@ export default function Navbar() {
         {isMobileMenuOpen && (
           <motion.div
             id="mobile-menu"
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-40 bg-navy/98 backdrop-blur-lg pt-28 pb-10 px-8 flex flex-col space-y-6 lg:hidden overflow-y-auto"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-[998] bg-navy pt-28 pb-10 px-8 flex flex-col space-y-6 lg:hidden overflow-y-auto overscroll-contain"
           >
             <ul className="flex flex-col space-y-4">
               <li>
@@ -363,7 +365,7 @@ export default function Navbar() {
                   onClick={() => setIsMobileDropdownOpen((prev) => !prev)}
                   aria-expanded={isMobileDropdownOpen}
                   aria-controls="mobile-services-menu"
-                  className={`w-full flex items-center justify-between font-space text-lg font-medium border-b border-white/5 pb-2 transition-colors duration-200 text-left cursor-pointer ${
+                  className={`w-full flex items-center justify-between font-space text-lg font-medium border-b border-white/5 pb-2 transition-colors duration-200 text-left cursor-pointer touch-manipulation [-webkit-tap-highlight-color:transparent] ${
                     pathname.startsWith("/services") ? "text-accent" : "text-gray-200 hover:text-accent"
                   }`}
                 >
