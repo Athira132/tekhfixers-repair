@@ -145,3 +145,8 @@ body {
 .font-space {
   font-family: var(--font-space-grotesk);
 }
+
+/* Hide hardware-composited hero iframe while mobile menu is open so it cannot punch through or blink on iOS/mobile */
+html.mobile-menu-open #home iframe {
+  display: none !important;
+}

@@ -98,6 +98,8 @@ export default function Navbar() {
 
   // Prevent background scrolling and support Escape while mobile drawer is open
   useEffect(() => {
+    document.documentElement.classList.toggle("mobile-menu-open", isMobileMenuOpen);
+
     if (!isMobileMenuOpen) return;
 
     const originalOverflow = document.body.style.overflow;
@@ -112,6 +114,7 @@ export default function Navbar() {
 
     document.addEventListener("keydown", handleEscape);
     return () => {
+      document.documentElement.classList.remove("mobile-menu-open");
       document.body.style.overflow = originalOverflow;
       document.removeEventListener("keydown", handleEscape);
     };
