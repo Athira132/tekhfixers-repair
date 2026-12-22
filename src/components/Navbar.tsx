@@ -34,19 +34,44 @@ export default function Navbar() {
   const isDropdownOpen = isTriggerHovered || isDropdownHovered || isClickedOpen;
   
   const pathname = usePathname();
+  const [prevPathname, setPrevPathname] = useState(pathname);
   const triggerTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const dropdownRef = useRef<HTMLLIElement>(null);
+
+  // Close menus cleanly when route changes (without re-closing when menu state toggles)
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    setIsMobileMenuOpen(false);
+    setIsTriggerHovered(false);
+    setIsDropdownHovered(false);
+    setIsClickedOpen(false);
+    setIsMobileDropdownOpen(false);
+  }
+
+  const clearTriggerTimeout = () => {
+    if (triggerTimeoutRef.current) {
+      clearTimeout(triggerTimeoutRef.current);
+      triggerTimeoutRef.current = null;
+    }
+  };
+
+  const closeAllMenus = () => {
+    clearTriggerTimeout();
+    setIsMobileMenuOpen(false);
+    setIsTriggerHovered(false);
+    setIsDropdownHovered(false);
+    setIsClickedOpen(false);
+    setIsMobileDropdownOpen(false);
+  };
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 20) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
+      setIsScrolled(window.scrollY > 20);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", handleScroll);
       if (triggerTimeoutRef.current) {
@@ -55,35 +80,71 @@ export default function Navbar() {
     };
   }, []);
 
-  // Close menus on page transitions
+  // Close clicked desktop dropdown when clicking outside
   useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect */
-    if (isMobileMenuOpen) setIsMobileMenuOpen(false);
-    if (isTriggerHovered) setIsTriggerHovered(false);
-    if (isDropdownHovered) setIsDropdownHovered(false);
-    if (isClickedOpen) setIsClickedOpen(false);
-    if (isMobileDropdownOpen) setIsMobileDropdownOpen(false);
-    /* eslint-enable react-hooks/set-state-in-effect */
-  }, [pathname, isMobileMenuOpen, isTriggerHovered, isDropdownHovered, isClickedOpen, isMobileDropdownOpen]);
+    if (!isClickedOpen) return;
+
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setIsClickedOpen(false);
+        setIsTriggerHovered(false);
+        setIsDropdownHovered(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [isClickedOpen]);
+
+  // Prevent background scrolling and support Escape while mobile drawer is open
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsMobileMenuOpen(false);
+        setIsMobileDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [isMobileMenuOpen]);
 
   const isActive = (href: string) => pathname === href;
 
   // Desktop Hover Debounce Logic with no-gap bridging
   const handleTriggerEnter = () => {
-    if (triggerTimeoutRef.current) {
-      clearTimeout(triggerTimeoutRef.current);
-      triggerTimeoutRef.current = null;
-    }
+    clearTriggerTimeout();
     setIsTriggerHovered(true);
   };
 
   const handleTriggerLeave = () => {
+    clearTriggerTimeout();
     triggerTimeoutRef.current = setTimeout(() => {
       setIsTriggerHovered(false);
     }, 150); // 150ms delay to bridge cursor movement to dropdown
   };
 
+  const handleTriggerClick = () => {
+    clearTriggerTimeout();
+    if (isClickedOpen) {
+      setIsClickedOpen(false);
+      setIsTriggerHovered(false);
+      setIsDropdownHovered(false);
+    } else {
+      setIsClickedOpen(true);
+    }
+  };
+
   const handleDropdownEnter = () => {
+    clearTriggerTimeout();
     setIsDropdownHovered(true);
   };
 
@@ -94,6 +155,7 @@ export default function Navbar() {
   // Keyboard navigation & accessibility handlers
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") {
+      clearTriggerTimeout();
       setIsTriggerHovered(false);
       setIsDropdownHovered(false);
       setIsClickedOpen(false);
@@ -114,6 +176,7 @@ export default function Navbar() {
           {/* Logo Container - Fix cropping using object-contain & scale */}
           <Link
             href="/"
+            onClick={closeAllMenus}
             className="flex items-center text-white group"
           >
             <div className="relative w-16 h-16 rounded-full overflow-hidden border border-white/10 bg-black flex items-center justify-center transition-transform group-hover:scale-105 shadow-md shadow-black/40">
@@ -154,19 +217,21 @@ export default function Navbar() {
               
               {/* Dropdown Menu for Services (Debounced Hover + Accessibility) */}
               <li
+                ref={dropdownRef}
                 className="relative py-2"
                 onMouseEnter={handleTriggerEnter}
                 onMouseLeave={handleTriggerLeave}
                 onKeyDown={handleKeyDown}
               >
                 <button
+                  type="button"
                   ref={triggerRef}
-                  onClick={() => setIsClickedOpen(!isClickedOpen)}
+                  onClick={handleTriggerClick}
                   aria-haspopup="menu"
                   aria-expanded={isDropdownOpen}
                   aria-controls="services-dropdown"
                   id="services-trigger"
-                  className={`flex items-center space-x-1 font-medium text-sm transition-colors duration-200 focus:outline-none ${
+                  className={`flex items-center space-x-1 font-medium text-sm transition-colors duration-200 focus:outline-none cursor-pointer ${
                     pathname.startsWith("/services") ? "text-accent" : "text-gray-300 hover:text-accent"
                   }`}
                 >
@@ -195,6 +260,7 @@ export default function Navbar() {
                               <Link
                                 href={svc.href}
                                 role="menuitem"
+                                onClick={closeAllMenus}
                                 className={`block px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-200 ${
                                   isActive(svc.href)
                                     ? "bg-accent text-navy"
@@ -243,9 +309,12 @@ export default function Navbar() {
 
           {/* Mobile Menu Button */}
           <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="lg:hidden p-2 text-gray-300 hover:text-white transition-colors"
-            aria-label="Toggle Menu"
+            type="button"
+            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            className="lg:hidden p-2 text-gray-300 hover:text-white transition-colors cursor-pointer"
+            aria-label={isMobileMenuOpen ? "Close Menu" : "Open Menu"}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-menu"
           >
             {isMobileMenuOpen ? <X className="w-7 h-7" /> : <Menu className="w-7 h-7" />}
           </button>
@@ -256,16 +325,18 @@ export default function Navbar() {
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
+            id="mobile-menu"
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-40 bg-navy/98 backdrop-blur-lg pt-28 px-8 flex flex-col space-y-6 lg:hidden overflow-y-auto"
+            className="fixed inset-0 z-40 bg-navy/98 backdrop-blur-lg pt-28 pb-10 px-8 flex flex-col space-y-6 lg:hidden overflow-y-auto"
           >
             <ul className="flex flex-col space-y-4">
               <li>
                 <Link
                   href="/"
+                  onClick={closeAllMenus}
                   className={`font-space text-lg font-medium block border-b border-white/5 pb-2 transition-colors duration-200 ${
                     isActive("/") ? "text-accent" : "text-gray-200 hover:text-accent"
                   }`}
@@ -276,6 +347,7 @@ export default function Navbar() {
               <li>
                 <Link
                   href="/about"
+                  onClick={closeAllMenus}
                   className={`font-space text-lg font-medium block border-b border-white/5 pb-2 transition-colors duration-200 ${
                     isActive("/about") ? "text-accent" : "text-gray-200 hover:text-accent"
                   }`}
@@ -287,8 +359,11 @@ export default function Navbar() {
               {/* Mobile Services Accordion (Click/Tap Toggle + Height Animation) */}
               <li>
                 <button
-                  onClick={() => setIsMobileDropdownOpen(!isMobileDropdownOpen)}
-                  className={`w-full flex items-center justify-between font-space text-lg font-medium border-b border-white/5 pb-2 transition-colors duration-200 text-left ${
+                  type="button"
+                  onClick={() => setIsMobileDropdownOpen((prev) => !prev)}
+                  aria-expanded={isMobileDropdownOpen}
+                  aria-controls="mobile-services-menu"
+                  className={`w-full flex items-center justify-between font-space text-lg font-medium border-b border-white/5 pb-2 transition-colors duration-200 text-left cursor-pointer ${
                     pathname.startsWith("/services") ? "text-accent" : "text-gray-200 hover:text-accent"
                   }`}
                 >
@@ -298,6 +373,7 @@ export default function Navbar() {
                 <AnimatePresence initial={false}>
                   {isMobileDropdownOpen && (
                     <motion.ul
+                      id="mobile-services-menu"
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: "auto" }}
                       exit={{ opacity: 0, height: 0 }}
@@ -308,6 +384,7 @@ export default function Navbar() {
                         <li key={svc.name}>
                           <Link
                             href={svc.href}
+                            onClick={closeAllMenus}
                             className={`block py-1 text-sm font-semibold transition-colors duration-200 ${
                               isActive(svc.href) ? "text-accent" : "text-gray-400 hover:text-white"
                             }`}
@@ -324,6 +401,7 @@ export default function Navbar() {
               <li>
                 <Link
                   href="/gallery"
+                  onClick={closeAllMenus}
                   className={`font-space text-lg font-medium block border-b border-white/5 pb-2 transition-colors duration-200 ${
                     pathname === "/gallery" ? "text-accent" : "text-gray-200 hover:text-accent"
                   }`}
@@ -334,6 +412,7 @@ export default function Navbar() {
               <li>
                 <Link
                   href="/contact"
+                  onClick={closeAllMenus}
                   className={`font-space text-lg font-medium block border-b border-white/5 pb-2 transition-colors duration-200 ${
                     isActive("/contact") ? "text-accent" : "text-gray-200 hover:text-accent"
                   }`}
@@ -344,6 +423,7 @@ export default function Navbar() {
             </ul>
             <Link
               href="/book"
+              onClick={closeAllMenus}
               className="w-full py-4 bg-accent hover:bg-accent-hover text-navy text-center font-bold rounded-xl transition-all duration-300 shadow-lg shadow-accent/20 block"
             >
               Book Repair
